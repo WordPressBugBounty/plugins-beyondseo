@@ -12,6 +12,7 @@ use RankingCoach\Inc\Core\Helpers\Capabilities;
 use RankingCoach\Inc\Core\Helpers\CoreHelper;
 use RankingCoach\Inc\Core\Helpers\ExternalLinks;
 use RankingCoach\Inc\Core\Helpers\WordpressHelpers;
+use RankingCoach\Inc\Core\Initializers\Hooks;
 use RankingCoach\Inc\Core\Base\BaseConstants;
 use RankingCoach\Inc\Core\Plugin\RankingCoachPlugin;
 use RankingCoach\Inc\Core\Seo\Optimiser\Base\Enums\Suggestion;
@@ -221,6 +222,7 @@ class Assets {
             $rankingCoachReactData['currentPostId'] = $post_id > 0 ? $post_id : null;
         }
         $rankingCoachReactData['capabilities'] = $this->getCapabilitiesData();
+        $rankingCoachReactData = apply_filters(Hooks::RANKINGCOACH_FILTER_REACT_DATA, $rankingCoachReactData);
 
         // Localize the script with data
 	    wp_localize_script( 'rankingcoach-react-vite-script', 'rankingCoachReactData', $rankingCoachReactData);
@@ -338,6 +340,7 @@ class Assets {
             return CoreHelper::getPluginInformation();
         } catch ( Throwable $e ) {
             if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
                 error_log( '[rankingcoach] Failed to build pluginInformation for window: ' . $e->getMessage() );
             }
             return null;

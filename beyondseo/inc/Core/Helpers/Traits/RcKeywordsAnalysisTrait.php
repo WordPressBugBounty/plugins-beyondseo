@@ -732,9 +732,9 @@ trait RcKeywordsAnalysisTrait
         $seen = [];
 
         $pushIfEligible = function (DOMElement $node) use (&$result, &$seen) {
-            $hash = spl_object_hash($node);
-            if (!isset($seen[$hash]) && !$this->isExcludedContainer($node) && $this->isMeaningfulParagraph($node)) {
-                $seen[$hash] = true;
+            $nodeId = spl_object_id($node);
+            if (!isset($seen[$nodeId]) && !$this->isExcludedContainer($node) && $this->isMeaningfulParagraph($node)) {
+                $seen[$nodeId] = true;
                 $result[] = $node;
             }
         };

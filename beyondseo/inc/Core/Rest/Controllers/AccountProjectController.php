@@ -133,6 +133,7 @@ class AccountProjectController
     {
         global $wpdb;
         $lockOwner = wp_generate_uuid4();
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- atomic lock: INSERT IGNORE succeeds for one request only, which add_option() cannot guarantee.
         $lockAcquired = $wpdb->query($wpdb->prepare(
             "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, %s)",
             self::MUTATION_LOCK,
@@ -160,6 +161,7 @@ class AccountProjectController
     private function releaseMutationLock(string $lockOwner): void
     {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- releases the lock only if this request still owns it; the option caches are cleared right after.
         $wpdb->delete($wpdb->options, [
             'option_name' => self::MUTATION_LOCK,
             'option_value' => $lockOwner,

@@ -40,6 +40,7 @@ use RankingCoach\Inc\Core\DB\DatabaseManager;
 use RankingCoach\Inc\Core\PluginSettings;
 use RankingCoach\Inc\Core\Review\ReviewState;
 use RankingCoach\Inc\Core\Helpers\Capabilities;
+use RankingCoach\Inc\Core\Helpers\PageCachePurger;
 use RankingCoach\Inc\Core\Helpers\CoreHelper;
 use RankingCoach\Inc\Core\Helpers\RestHelpers;
 use RankingCoach\Inc\Core\Helpers\Traits\RcApiTrait;
@@ -1950,8 +1951,10 @@ class RestManager extends WP_REST_Controller {
 
             foreach ($validatedSettings as $key => $value) {
                 try {
+                    $previousValue = $settingsManager->get_option($key);
                     $settingsManager->update_option($key, $value);
                     $updatedSettings[$key] = $value;
+                    $this->afterVerificationCodeChange($key, $previousValue, $value, $request);
                 } catch (Exception $e) {
                     $errors[$key] = $e->getMessage();
                     $this->log("Failed to update setting '{$key}': " . $e->getMessage(), 'ERROR');
@@ -2102,6 +2105,7 @@ class RestManager extends WP_REST_Controller {
             // Get previous value before updating
             $previousValue = $settingsManager->get_option($key);
             $settingsManager->update_option($key, $validatedValue);
+            $this->afterVerificationCodeChange($key, $previousValue, $validatedValue, $request);
 
             return $this->generateSuccessResponse([
                 'key' => $key,
@@ -2286,6 +2290,26 @@ class RestManager extends WP_REST_Controller {
         }
 
         return $value;
+    }
+
+    /**
+     * A changed Google/Bing verification code is logged and the homepage cache purged: the search engine fetches the
+     * homepage right after the save, and support needs a trace of who replaced which code.
+     */
+    private function afterVerificationCodeChange(string $key, mixed $previous, mixed $new, WP_REST_Request $request): void {
+        if (!in_array($key, ['google_verification_code', 'bing_verification_code'], true) || (string) $previous === (string) $new) {
+            return;
+        }
+        $body = $request->get_json_params();
+        $source = sanitize_key((string) (is_array($body) ? ($body['source'] ?? 'settings') : 'settings'));
+        $this->log(sprintf(
+            "Verification code '%s' changed by user %d (source: %s, replaced previous: %s)",
+            $key,
+            get_current_user_id(),
+            $source !== '' ? $source : 'settings',
+            (string) $previous === '' ? 'no' : 'yes'
+        ), 'INFO');
+        PageCachePurger::purgeHome();
     }
 
     /**

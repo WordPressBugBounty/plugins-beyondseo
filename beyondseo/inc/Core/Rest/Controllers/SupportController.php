@@ -56,6 +56,7 @@ class SupportController
             BaseConstants::OPTION_SECURE_TOKEN,
         ];
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- lists the plugin's options by prefix for the support export, which the Options API cannot do; needs the current values.
         $rows = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_name ASC",

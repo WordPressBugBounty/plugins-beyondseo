@@ -256,13 +256,13 @@ final class ImportRunner
         }
         global $wpdb;
         $keys = array_keys($fields);
-        $placeholders = implode(',', array_fill(0, count($keys), '%s'));
         $after = 0;
         do {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- keyset-paginated one-off read of another plugin's post meta during import.
             $rows = $wpdb->get_results($wpdb->prepare(
                 "SELECT m.meta_id, m.post_id, m.meta_key, m.meta_value FROM {$wpdb->postmeta} m
                  INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id
-                 WHERE m.meta_id > %d AND m.meta_key IN ($placeholders) AND p.post_status NOT IN ('trash', 'auto-draft')
+                 WHERE m.meta_id > %d AND m.meta_key IN (" . implode(',', array_fill(0, count($keys), '%s')) . ") AND p.post_status NOT IN ('trash', 'auto-draft')
                  ORDER BY m.meta_id LIMIT 200",
                 ...array_merge([$after], $keys)
             ), ARRAY_A);
@@ -320,7 +320,7 @@ final class ImportRunner
         }
         if ($type === 'canonical') {
             if (!is_string($value) || !filter_var($value, FILTER_VALIDATE_URL)
-                || !in_array(strtolower((string) parse_url($value, PHP_URL_SCHEME)), ['http', 'https'], true)
+                || !in_array(strtolower((string) wp_parse_url($value, PHP_URL_SCHEME)), ['http', 'https'], true)
                 || $this->destinationHasMeta($postId, MetaTags::META_CANONICAL_URL)) {
                 return ['skipped' => true];
             }

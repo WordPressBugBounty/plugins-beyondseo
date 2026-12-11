@@ -594,7 +594,7 @@ class ActivationPage extends AdminPage
 
     private function maybeResumeOnboarding(): void
     {
-        if (isset($_GET['bypass_flow'])
+        if (isset($_GET['bypass_flow']) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only flow control flag
             || $this->getQueryParamInt('rc_activation_saved') > 0
             || $this->getQueryParamString('message') !== '') {
             return;

@@ -35,6 +35,7 @@ class M20260707000000_MigrateLegacyMetaToMetaTagsTable extends AbstractMigration
         // Get all post IDs that have any of our legacy keys OR Yoast keys
         $offset = 0;
         while (true) {
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one-off migration read; $postmetaTable is $wpdb->postmeta.
             $posts = $wpdb->get_results($wpdb->prepare(
                 "SELECT DISTINCT post_id FROM $postmetaTable 
                  WHERE meta_key IN (
@@ -49,6 +50,7 @@ class M20260707000000_MigrateLegacyMetaToMetaTagsTable extends AbstractMigration
                 self::BATCH_SIZE,
                 $offset
             ));
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
             if (empty($posts)) {
                 break;

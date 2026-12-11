@@ -654,7 +654,7 @@ class CircuitBreakerManager {
         try {
             return $breaker->get_id();
         } catch (Throwable $e) {
-            return 'unknown_breaker_' . spl_object_hash($breaker);
+            return 'unknown_breaker_' . spl_object_id($breaker);
         }
     }
     

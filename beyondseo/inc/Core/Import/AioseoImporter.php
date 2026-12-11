@@ -94,6 +94,7 @@ final class AioseoImporter
         }
         global $wpdb;
         $table = $wpdb->prefix . 'aioseo_posts';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off existence check of All in One SEO's table during import.
         $existingTable = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table)));
         if ($wpdb->last_error !== '') {
             throw new RuntimeException('Unable to read AIOSEO posts');
@@ -101,7 +102,8 @@ final class AioseoImporter
         if ($existingTable !== $table) {
             return;
         }
-        $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table}`");
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off schema read of All in One SEO's table during import.
+        $columns = $wpdb->get_col($wpdb->prepare('SHOW COLUMNS FROM %i', $table));
         if (!is_array($columns) || $wpdb->last_error !== '' || !in_array('id', $columns, true) || !in_array('post_id', $columns, true)) {
             throw new RuntimeException('Unable to read AIOSEO posts');
         }
@@ -109,14 +111,17 @@ final class AioseoImporter
         if ($fields === []) {
             return;
         }
-        $projection = implode(', ', array_map(static fn(string $column): string => 'a.`' . $column . '`', array_keys($fields)));
+        $selectedColumns = array_keys($fields);
         $after = 0;
         do {
+            // Column and table names go through %i, the identifier placeholder (WordPress 6.2+).
+            $queryArgs = array_merge($selectedColumns, [$table, $after]);
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- keyset-paginated one-off read of All in One SEO's table during import.
             $rows = $wpdb->get_results($wpdb->prepare(
-                "SELECT a.id, a.post_id, {$projection}
-                 FROM `{$table}` a INNER JOIN {$wpdb->posts} p ON p.ID = a.post_id
+                "SELECT a.id, a.post_id, " . implode(', ', array_fill(0, count($selectedColumns), 'a.%i')) . "
+                 FROM %i a INNER JOIN {$wpdb->posts} p ON p.ID = a.post_id
                  WHERE a.id > %d AND p.post_status NOT IN ('trash', 'auto-draft') ORDER BY a.id LIMIT 200",
-                $after
+                $queryArgs
             ), ARRAY_A);
             if (!is_array($rows) || $wpdb->last_error !== '') {
                 throw new RuntimeException('Unable to read AIOSEO posts');

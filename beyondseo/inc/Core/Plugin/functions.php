@@ -485,7 +485,10 @@ function beyondseo_load_wrapped_autoloader(string $autoloadPath): ClassLoader { 
     // Wrap loadClass to skip existing classes/interfaces/traits
     $ref = new ReflectionClass($loader);
     $method = $ref->getMethod('loadClass');
-    $method->setAccessible(true);
+    // setAccessible() is a no-op since PHP 8.1 and deprecated since 8.5; PHP 8.0 still needs it.
+    if (PHP_VERSION_ID < 80100) {
+        $method->setAccessible(true);
+    }
     $originalLoadClass = $method->getClosure($loader);
 
     spl_autoload_unregister([$loader, 'loadClass']);

@@ -6,6 +6,11 @@
   const select = wp.data.select;
   const subscribe = wp.data.subscribe;
 
+  // WordPress 6.6 merged the "core/edit-post" interface scope into "core". The old name
+  // still resolves there but logs a deprecation; 6.5, which has no wp.editor.PluginSidebar
+  // yet, only knows the old one.
+  const interfaceScope = PluginSidebar ? "core" : "core/edit-post";
+
   // Track sidebar state
   const sidebarState = {
     isInitialized: false,
@@ -31,7 +36,7 @@
 
     // Check if sidebar is currently open
     const isOpen =
-        interfaceStore.getActiveComplementaryArea("core/edit-post") ===
+        interfaceStore.getActiveComplementaryArea(interfaceScope) ===
         "rankingcoach-sidebar/rankingcoach-sidebar";
 
     if (isOpen) {
@@ -90,7 +95,7 @@
   const unsubscribe = subscribe(() => {
     const interfaceStore = select("core/interface");
     const isOpen =
-        interfaceStore.getActiveComplementaryArea("core/edit-post") ===
+        interfaceStore.getActiveComplementaryArea(interfaceScope) ===
         "rankingcoach-sidebar/rankingcoach-sidebar";
 
     // If sidebar was closed and is now open

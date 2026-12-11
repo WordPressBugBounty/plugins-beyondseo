@@ -79,6 +79,9 @@ final class SettingsStorage
             throw new RuntimeException('invalid_settings_snapshot');
         }
         $value = sanitize_option(BaseConstants::OPTION_PLUGIN_SETTINGS, $value);
+        // The hooks fired below are WordPress core's own option hooks, on purpose: this direct
+        // compare-and-swap write has to look like update_option()/add_option() to core and to other plugins.
+        // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
         $value = apply_filters('pre_update_option_' . BaseConstants::OPTION_PLUGIN_SETTINGS, $value, $expected['value'], BaseConstants::OPTION_PLUGIN_SETTINGS);
         $value = apply_filters('pre_update_option', $value, BaseConstants::OPTION_PLUGIN_SETTINGS, $expected['value']);
         if (!is_array($value) || !$this->isSafeValue($value)) {
@@ -144,6 +147,7 @@ final class SettingsStorage
                 do_action('updated_option', BaseConstants::OPTION_PLUGIN_SETTINGS, $expected['value'], $value);
             }
         };
+        // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
         if ($deferNotifications) {
             return $notify;
         }
@@ -156,6 +160,7 @@ final class SettingsStorage
         global $wpdb;
         $previous = $wpdb->suppress_errors(true);
         try {
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- callers in this class pass $wpdb->prepare() output or a literal; the row is read directly because save() compares and swaps it.
             $rows = $wpdb->get_results($sql, ARRAY_A);
             if ($wpdb->last_error !== '' || !is_array($rows)) {
                 throw new RuntimeException('destination_read_failed');
@@ -173,6 +178,7 @@ final class SettingsStorage
         global $wpdb;
         $previous = $wpdb->suppress_errors(true);
         try {
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- callers in this class pass $wpdb->prepare() output; the write is a compare-and-swap on the options row, and save() clears the option caches.
             $result = $wpdb->query($sql);
             return $wpdb->last_error !== '' ? false : $result;
         } catch (Throwable $error) {

@@ -13,6 +13,7 @@ use RankingCoach\Inc\Core\Base\Traits\RcLoggerTrait;
 use RankingCoach\Inc\Core\ChannelFlow\Traits\FlowGuardTrait;
 use RankingCoach\Inc\Core\Frontend\ViteApp\ReactApp;
 use RankingCoach\Inc\Core\Helpers\JavaScriptHelper;
+use RankingCoach\Inc\Core\Initializers\Hooks;
 use RankingCoach\Inc\Traits\SingletonTrait;
 
 /**
@@ -109,5 +110,14 @@ class GeneralSettingsPage extends AdminPage {
     {
       // Mark that access control has been handled, so page_content() skips redirect logic
       $this->accessControlHandled = true;
+
+      // Search Console hand-off from the dashboard iframe: validated once here, read by the Webmaster Tools tab.
+      $handoff = GscHandoff::fromRequest();
+      if ($handoff !== null) {
+          add_filter(
+              Hooks::RANKINGCOACH_FILTER_REACT_DATA,
+              static fn(array $data): array => $data + ['gscHandoff' => $handoff]
+          );
+      }
     }
 }

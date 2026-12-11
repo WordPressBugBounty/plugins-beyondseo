@@ -327,7 +327,10 @@ class SeoOptimiser
             if ($reflectionContext->hasProperty('contextFactors')) {
                 $property = $reflectionContext->getProperty('contextFactors');
                 if ($property->isStatic()) {
-                    $property->setAccessible(true);
+                    // setAccessible() is a no-op since PHP 8.1 and deprecated since 8.5; PHP 8.0 still needs it.
+                    if (PHP_VERSION_ID < 80100) {
+                        $property->setAccessible(true);
+                    }
                     $contextFactors = $property->getValue();
                 }
             }
@@ -347,7 +350,10 @@ class SeoOptimiser
                 if ($reflectionFactor->hasProperty('operationsClasses')) {
                     $property = $reflectionFactor->getProperty('operationsClasses');
                     if ($property->isStatic()) {
-                        $property->setAccessible(true);
+                        // setAccessible() is a no-op since PHP 8.1 and deprecated since 8.5; PHP 8.0 still needs it.
+                        if (PHP_VERSION_ID < 80100) {
+                            $property->setAccessible(true);
+                        }
                         $operationsClasses = $property->getValue();
                     }
                 }

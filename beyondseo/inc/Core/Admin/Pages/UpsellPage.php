@@ -370,7 +370,8 @@ class UpsellPage extends AdminPage
             $upsellingResult = UserApiManager::handleUpselling($planSelected);
 
             if ($upsellingResult && !empty($upsellingResult['upsellUrl'])) {
-                wp_redirect($upsellingResult['upsellUrl']);
+                // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- external checkout URL returned by the rankingCoach API; wp_safe_redirect() would reject its host.
+                wp_redirect(esc_url_raw($upsellingResult['upsellUrl']));
                 exit;
             }
 

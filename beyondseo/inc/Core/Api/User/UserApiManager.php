@@ -122,7 +122,7 @@ class UserApiManager extends HttpApiClient
     private function prepareProjectMutationAuthentication(\Closure $connectionIsCurrent): string
     {
         if (!SettingsManager::instance()->get_option('beyondseo_comm_opt_in', false)) {
-            throw new CommunicationOptInDisabledException(__('Communication opt-in is disabled.', 'beyondseo'));
+            throw new CommunicationOptInDisabledException(esc_html__('Communication opt-in is disabled.', 'beyondseo'));
         }
 
         $tokensManager = TokensManager::instance();

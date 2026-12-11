@@ -290,6 +290,17 @@ class IframePage extends AdminPage
             }
         }
 
+        // Back from Settings > Webmaster Tools after saving Google's code: open Search Console directly, where
+        // "Finish verification" runs Google's check. The 401 probe above stays on the plain URL (it follows no redirect).
+        $beyondSeoGscReturn = ($ref === GscHandoff::REF_RETURN);
+        $beyondSeoGscDeepLinked = false;
+        $projectId = (int) get_option(BaseConstants::OPTION_RANKINGCOACH_PROJECT_ID, 0);
+        if ($beyondSeoGscReturn && $projectId > 0 && !empty($config['iframeDeepLinkUrl'])) {
+            $target = sprintf('https://%s.rankingcoach.com/customer/app/projects/%d/seo/google-insights?tab=searchConsole&gscVerify=1', $baseEnv, $projectId);
+            $beyondSeoIframeUrl = sprintf($config['iframeDeepLinkUrl'], $baseEnv, $installationId, $parentOrigin, $accessToken, rawurlencode($target));
+            $beyondSeoGscDeepLinked = true;
+        }
+
         $settingsManager = SettingsManager::instance();
         $beyondSeoOpenPageInNewTab = (bool)$settingsManager->get_option('open_rc_dashboard_in_new_tab', false);
         $beyondSeoPlanLvl3 = !CoreHelper::hasUpgradePlans();

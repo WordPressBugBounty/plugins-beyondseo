@@ -144,6 +144,7 @@ class Sitemap {
                 // Output the sitemap
                 header('Content-Type: application/xml; charset=UTF-8');
                 if ($xml && preg_match('/<\?xml/i', $xml)) {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- complete XML sitemap document from Renderer (SimpleXML, values escaped there); escaping the document would break the markup.
                     echo $xml;
                 } else {
                     // Log error or handle invalid XML

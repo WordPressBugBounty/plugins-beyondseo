@@ -284,6 +284,8 @@ class AdminManager
                 'window.rankingCoachRestData = ' . wp_json_encode([
                     'nonce'             => wp_create_nonce('wp_rest'),
                     'restUrl'           => esc_url_raw(rest_url(RANKINGCOACH_REST_API_BASE . '/')),
+                    // Lets the dashboard answer the Search Console tag request at once when the code is already stored.
+                    'googleVerificationCode' => (string) SettingsManager::instance()->get_option('google_verification_code', ''),
                     'ajaxUrl'           => admin_url('admin-ajax.php'),
                     'pluginUrl'         => RANKINGCOACH_PLUGIN_URL,
                     'pluginVersion'     => RANKINGCOACH_VERSION,
@@ -319,6 +321,7 @@ class AdminManager
                 'api_base_url'      => get_rest_url(null, '/' . RANKINGCOACH_REST_API_BASE . '/'),
                 'ajax_url'          => admin_url('admin-ajax.php'),
                 'admin_url'         => admin_url('admin.php'),
+                'settings_webmaster_url' => self::getPageUrl(self::PAGE_GENERAL_SETTINGS, '&section=webmaster'),
                 'nonce_ts'          => $time,
                 'nonce'             => $nonce,
                 'i18n'              => [

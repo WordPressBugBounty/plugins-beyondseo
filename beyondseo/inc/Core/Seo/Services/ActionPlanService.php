@@ -160,14 +160,14 @@ class ActionPlanService
         global $wpdb;
 
         $types = array_values(ALLOWED_RANKINGCOACH_CUSTOM_TYPES);
-        $placeholders = implode(', ', array_fill(0, count($types), '%s'));
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- aggregate (COUNT DISTINCT, MAX) over post meta that WP_Query cannot express; has to reflect the latest analyses.
         $row = $wpdb->get_row($wpdb->prepare(
             "SELECT COUNT(DISTINCT pm.post_id) AS pages, MAX(CAST(pm.meta_value AS UNSIGNED)) AS last_check
              FROM {$wpdb->postmeta} pm
              INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
              WHERE pm.meta_key = %s
                AND p.post_status = 'publish'
-               AND p.post_type IN ({$placeholders})
+               AND p.post_type IN (" . implode(', ', array_fill(0, count($types), '%s')) . ")
                AND pm.meta_value REGEXP '^[0-9]+$'",
             BaseConstants::OPTION_ANALYSIS_DATE_TIMESTAMP,
             ...$types

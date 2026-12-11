@@ -77,6 +77,7 @@ class DraftPreviewAccess
         $posts[0] = $preview;
 
         nocache_headers();
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- DONOTCACHEPAGE is the constant page-cache plugins look for.
         defined('DONOTCACHEPAGE') || define('DONOTCACHEPAGE', true);
 
         return $posts;

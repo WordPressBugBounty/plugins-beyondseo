@@ -114,6 +114,37 @@ if ($beyondSeoOpenPageInNewTabv ?? false): ?>
         0%   { background-position: 200% 0; }
         100% { background-position: -200% 0; }
     }
+    #rc-gsc-toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 100000;
+        max-width: 420px;
+        background: #fff;
+        border: 1px solid #c3c4c7;
+        border-left: 4px solid #00a32a;
+        border-radius: 4px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+        padding: 12px 40px 12px 16px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #1d2327;
+    }
+    #rc-gsc-toast[hidden] { display: none; }
+    #rc-gsc-toast p { margin: 0 0 6px; }
+    #rc-gsc-toast p:last-child { margin-bottom: 0; }
+    #rc-gsc-toast .rc-gsc-toast-close {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+        color: #646970;
+        padding: 4px;
+    }
     ";
     wp_register_style( 'rc-iframe-style', false, [], RANKINGCOACH_VERSION );
     wp_enqueue_style( 'rc-iframe-style', false, [], RANKINGCOACH_VERSION );
@@ -151,6 +182,18 @@ if ($beyondSeoOpenPageInNewTabv ?? false): ?>
         </div>
     </div>
 
+    <?php if (!empty($beyondSeoGscReturn)): ?>
+    <div id="rc-gsc-toast" role="status" hidden>
+        <button type="button" class="rc-gsc-toast-close" aria-label="<?php esc_attr_e('Dismiss', 'beyondseo'); ?>">&times;</button>
+        <p><strong><?php esc_html_e("Google's verification code is saved on your site.", 'beyondseo'); ?></strong></p>
+        <?php if (!empty($beyondSeoGscDeepLinked)): ?>
+        <p><?php esc_html_e('Click "Finish verification" in Search Console to let Google check your site.', 'beyondseo'); ?></p>
+        <?php else: ?>
+        <p><?php esc_html_e('Open SEO > Google Insights > Search Console and click "Finish verification" to let Google check your site.', 'beyondseo'); ?></p>
+        <?php endif; ?>
+        <p><?php esc_html_e('Using a caching plugin? Clear its cache first so Google sees the new tag.', 'beyondseo'); ?></p>
+    </div>
+    <?php endif; ?>
     <iframe id="rc-seo-iframe"
             name="rc-wp-seo"
             src="<?php echo esc_url($beyondSeoIframeUrl ?? ''); ?>"

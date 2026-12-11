@@ -3,9 +3,9 @@
 Contributors: rankingCoach
 Tags: seo, ai-seo, wordpress-seo, business-listings, review-management
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.3.12
+Stable tag: 1.3.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Privacy Policy: https://www.rankingcoach.com/en-us/privacy-policy
@@ -251,6 +251,13 @@ Our full Privacy Policy is available at: https://www.rankingcoach.com/en-us/priv
 4. Plugin onboarding and settings experience
 
 == Changelog ==
+
+= 1.3.13 =
+* Added: Google's site verification tag can now be passed from the rankingCoach app straight into Settings > Webmaster Tools.
+* Added: The plugin now reports whether Google Search Console support is available, so the rankingCoach app can detect it.
+* Fixed: Compatibility with PHP 8.5 and 8.6 by removing calls deprecated in those versions.
+* Fixed: The Gutenberg editor sidebar state is now read correctly.
+* Improved: Hardened escaping and sanitising of input and output, and tightened direct database queries.
 
 = 1.3.12 =
 * Added batch SEO score retrieval in the Optimiser, with permission checks.

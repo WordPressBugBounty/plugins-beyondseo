@@ -638,13 +638,14 @@ class Installer implements InitializerInterface
             return;
         }
 
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check that skips activation on a deactivate request; core verifies that request's nonce.
         if (isset($_GET['action']) && $_GET['action'] === 'deactivate') {
             return;
         }
 
         if (!$isDirectActivation) {
             $isRest = (defined('REST_REQUEST') && REST_REQUEST)
-                || (isset($_SERVER['REQUEST_URI']) && str_contains((string)$_SERVER['REQUEST_URI'], '/wp-json/'));
+                || (isset($_SERVER['REQUEST_URI']) && str_contains(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])), '/wp-json/'));
             $isCli = (defined('WP_CLI') && WP_CLI);
 
             if (!is_admin() && !$isRest && !$isCli) {

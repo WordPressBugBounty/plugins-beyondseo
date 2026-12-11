@@ -3,7 +3,7 @@
         'name' => 'beyondseo/beyondseo',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'ae30729fa638a7ec65b353d0e09dbe303abf69d2',
+        'reference' => '2918130d78d30e6852d4aa4c9899523e1a9d294e',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'beyondseo/beyondseo' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'ae30729fa638a7ec65b353d0e09dbe303abf69d2',
+            'reference' => '2918130d78d30e6852d4aa4c9899523e1a9d294e',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
